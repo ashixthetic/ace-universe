@@ -202,6 +202,3 @@ renderStories();renderFeed();renderTrending();renderCharacters();renderProfile()
 </script>
 </body>
 </html>'''
-path = Path("/mnt/data/ace_website.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({path.stat().st_size:,} bytes)")
