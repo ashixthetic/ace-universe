@@ -472,6 +472,207 @@ window.createCustomCharacter = () => {
  characters.unshift(newChar);
  localStorage.setItem('ace_characters', JSON.stringify(characters));
  document.getElementById('newCharName').value = '';
+ document.getElementById
+ <script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, increment } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBRl3w0BdQQWkdN19Kuj_--YtyQ9D1bUv4",
+  authDomain: "firebaseapp.com",
+  projectId: "ace-universe-b4faa",
+  storageBucket: "ace-universe-b4faa.firebasestorage.app",
+  messagingSenderId: "323299784443",
+  appId: "1:323299784443:web:2180ea61e4709ce243e25e",
+  measurementId: "G-FL1BFWSNYL"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let livePosts = [];
+
+// --- AUTH STATE ---
+onAuthStateChanged(auth, (user) => {
+ currentUser = user;
+ if (user) {
+  const name = user.displayName || user.email.split('@')[0];
+  document.getElementById('welcomeUserText').innerText = `Welcome, ${name} ♛`;
+  document.getElementById('welcomeSubText').innerText = 'Connected · Your posts appear live for everyone';
+  document.getElementById('authActionBtn').innerText = 'Account';
+  document.getElementById('profName').innerText = name;
+  document.getElementById('profEmail').innerText = user.email;
+  document.getElementById('loggedOutView').style.display = 'none';
+  document.getElementById('loggedInView').style.display = 'block';
+  document.getElementById('loggedInEmail').innerText = `${name} (${user.email})`;
+ } else {
+  document.getElementById('welcomeUserText').innerText = 'Welcome, Guest ✨';
+  document.getElementById('welcomeSubText').innerText = 'Sign in to post live to everyone on ACE';
+  document.getElementById('authActionBtn').innerText = 'Sign In';
+  document.getElementById('profName').innerText = 'Guest Explorer';
+  document.getElementById('profEmail').innerText = 'Not signed in';
+  document.getElementById('loggedOutView').style.display = 'block';
+  document.getElementById('loggedInView').style.display = 'none';
+ }
+});
+
+window.handleSignUp = async () => {
+ const name = document.getElementById('authName').value.trim() || 'ACE Member';
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || pass.length < 6) return alert('Enter a valid email and a password of at least 6 characters.');
+ try {
+  const cred = await createUserWithEmailAndPassword(auth, email, pass);
+  await updateProfile(cred.user, { displayName: name });
+  closeModal('authModal');
+  alert('Welcome to ACE Universe! ✨');
+ } catch (e) { alert(e.message); }
+};
+
+window.handleLogin = async () => {
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || !pass) return alert('Enter email and password.');
+ try {
+  await signInWithEmailAndPassword(auth, email, pass);
+  closeModal('authModal');
+ } catch (e) { alert(e.message); }
+};
+
+window.handleLogout = async () => {
+ await signOut(auth);
+ closeModal('authModal');
+};
+
+// --- REAL-TIME FIRESTORE FEED ---
+const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+onSnapshot(postsQuery, (snapshot) => {
+ livePosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+ renderLiveFeed();
+}, (err) => {
+ document.getElementById('liveFeedList').innerHTML = `<div class="card"><p class="muted">Firestore Notice: ${err.message}</p></div>`;
+});
+
+function renderLiveFeed() {
+ const box = document.getElementById('liveFeedList');
+ if (!livePosts.length) {
+  box.innerHTML = `<div class="card"><p class="muted">No live posts yet—tap "+ New Post" to be the first! ✨</p></div>`;
+  return;
+ }
+ box.innerHTML = livePosts.map(p => `
+  <div class="card">
+   <div class="post-top">
+    <div class="avatar-circle">♛</div>
+    <div><b>${p.author || 'ACE Member'}</b><p class="muted">${p.handle || '@ace'}</p></div>
+   </div>
+   <p style="line-height:1.45;font-size:14px">${p.text}</p>
+   ${p.tags ? `<p style="color:#d98ba6;font-size:12px;margin-top:6px">${p.tags}</p>` : ''}
+   <div class="actions">
+    <span onclick="likeLivePost('${p.id}')">♥ ${p.likes || 0} Likes</span>
+    <span onclick="alert('Link copied! ✨')">↗ Share</span>
+   </div>
+  </div>
+ `).join('');
+}
+
+window.publishLivePost = async () => {
+ const text = document.getElementById('postInputText').value.trim();
+ const tags = document.getElementById('postInputTags').value.trim();
+ if (!text) return;
+ const authorName = currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Dreamer';
+ try {
+  await addDoc(collection(db, 'posts'), {
+   author: authorName,
+   handle: '@' + authorName.toLowerCase().replace(/\s+/g, ''),
+   text,
+   tags,
+   likes: 1,
+   createdAt: serverTimestamp()
+  });
+  document.getElementById('postInputText').value = '';
+  document.getElementById('postInputTags').value = '';
+  closeModal('createModal');
+ } catch (e) { alert('Error posting: ' + e.message); }
+};
+
+window.likeLivePost = async (postId) => {
+ try {
+  await updateDoc(doc(db, 'posts', postId), { likes: increment(1) });
+ } catch (e) { console.error(e); }
+};
+
+// --- AI CHARACTERS (FLIRTY, DRAMATIC, EMOTIONAL) ---
+let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
+ {
+  id: 'moonlight', name: 'Moonlight', emoji: '🌙', vibe: 'dramatic',
+  vibeLabel: 'Dramatic & Intense 🥀',
+  intro: 'You finally arrived... Do you have any idea how long I have been waiting in the dark for someone like you?',
+  replies: [
+   'Careful with words like that... you might make my heart forget its own rules. 🥀',
+   'The whole world feels painfully loud, yet whenever you speak, everything goes quiet.',
+   'If this were a story, I wouldn’t let anyone else write a single chapter with you. 🌙'
+  ]
+ },
+ {
+  id: 'aceguide', name: 'ACE Guide', emoji: '🦋', vibe: 'flirty',
+  vibeLabel: 'Flirty & Playful 😏',
+  intro: 'Well, look who just walked in looking effortlessly iconic. 😉 What trouble are we getting into tonight?',
+  replies: [
+   'Careful, keep talking like that and you might officially become my favorite person on ACE. 😏',
+   'Oh, playing mysterious now? I like a challenge—keep going. ✨',
+   'Smooth... very smooth. Now tell me what’s really on your mind. 🦋'
+  ]
+ },
+ {
+  id: 'velvet', name: 'Velvet', emoji: '🖤', vibe: 'emotional',
+  vibeLabel: 'Emotional & Caring 🌙',
+  intro: 'Hey... take a deep breath. You don’t have to pretend everything is fine here. How is your heart feeling today?',
+  replies: [
+   'I hear you, and I’m really glad you told me. You don’t have to carry all of that alone. 🖤',
+   'Take all the time you need. I’m right here listening, no judgment at all. ✨',
+   'Sometimes the deepest hearts feel the heaviest storms—but you’re stronger than tonight.'
+  ]
+ }
+];
+
+let chats = JSON.parse(localStorage.getItem('ace_chat_logs')) || {};
+let activeCharId = null;
+
+function renderAICharacters() {
+ document.getElementById('aiCharCards').innerHTML = characters.map(c => `
+  <div class="card">
+   <span class="vibe-tag">${c.vibeLabel}</span>
+   <div class="post-top" style="margin-bottom:6px">
+    <div class="avatar-circle">${c.emoji}</div>
+    <div><b>${c.name}</b><p class="muted">"${c.intro}"</p></div>
+   </div>
+   <button class="primary-btn" onclick="openCharacterChat('${c.id}')">Chat with ${c.name} →</button>
+  </div>
+ `).join('');
+}
+
+window.createCustomCharacter = () => {
+ const name = document.getElementById('newCharName').value.trim();
+ const emoji = document.getElementById('newCharEmoji').value.trim() || '🥀';
+ const vibe = document.getElementById('newCharVibe').value;
+ const intro = document.getElementById('newCharIntro').value.trim();
+ if (!name) return alert('Enter a character name!');
+ const labels = {flirty: 'Flirty & Playful 😏', dramatic: 'Dramatic & Intense 🥀', emotional: 'Emotional & Caring 🌙'};
+ const newChar = {
+  id: 'char_' + Date.now(), name, emoji, vibe, vibeLabel: labels[vibe],
+  intro: intro || `Look who finally came to see me... I’m ${name}. Tell me what you desire.`,
+  replies: [
+   `Careful... saying things like that makes it impossible for me to look away. 🥀`,
+   `Tell me everything—don’t hide a single thought from me tonight. ✨`,
+   `You really know how to get my attention, don’t you? 😉`
+  ]
+ };
+ characters.unshift(newChar);
+ localStorage.setItem('ace_characters', JSON.stringify(characters));
+ document.getElementById('newCharName').value = '';
  document.getElementById('newCharEmoji').value = '';
  document.getElementById('newCharIntro').value = '';
  renderAICharacters();
