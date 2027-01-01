@@ -730,6 +730,260 @@ function renderInbox() {
   const lastMsg = history ? history[history.length - 1].text : c.intro;
   return `
    <div class="card" style="cursor:pointer" onclick="openCharacterChat('${c.id}')">
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBRl3w0BdQQWkdN19Kuj_--YtyQ9D1bUv4",
+  authDomain: "firebaseapp.com",
+  projectId: "ace-universe-b4faa",
+  storageBucket: "ace-universe-b4faa.firebasestorage.app",
+  messagingSenderId: "323299784443",
+  appId: "1:323299784443:web:2180ea61e4709ce243e25e",
+  measurementId: "G-FL1BFWSNYL"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let livePosts = [];
+
+// --- AUTH STATE ---
+auth.onAuthStateChanged((user) => {
+ currentUser = user;
+ if (user) {
+  const name = user.displayName || user.email.split('@')[0];
+  document.getElementById('welcomeUserText').innerText = `Welcome, ${name} ♛`;
+  document.getElementById('welcomeSubText').innerText = 'Connected · Your posts appear live for everyone';
+  document.getElementById('authActionBtn').innerText = 'Account';
+  document.getElementById('profName').innerText = name;
+  document.getElementById('profEmail').innerText = user.email;
+  document.getElementById('loggedOutView').style.display = 'none';
+  document.getElementById('loggedInView').style.display = 'block';
+  document.getElementById('loggedInEmail').innerText = `${name} (${user.email})`;
+ } else {
+  document.getElementById('welcomeUserText').innerText = 'Welcome, Guest ✨';
+  document.getElementById('welcomeSubText').innerText = 'Sign in to post live to everyone on ACE';
+  document.getElementById('authActionBtn').innerText = 'Sign In';
+  document.getElementById('profName').innerText = 'Guest Explorer';
+  document.getElementById('profEmail').innerText = 'Not signed in';
+  document.getElementById('loggedOutView').style.display = 'block';
+  document.getElementById('loggedInView').style.display = 'none';
+ }
+});
+
+function handleSignUp() {
+ const name = document.getElementById('authName').value.trim() || 'ACE Member';
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || pass.length < 6) return alert('Enter a valid email and a password of at least 6 characters.');
+ auth.createUserWithEmailAndPassword(email, pass)
+  .then((cred) => cred.user.updateProfile({ displayName: name }))
+  .then(() => {
+   closeModal('authModal');
+   alert('Welcome to ACE Universe! ✨');
+  })
+  .catch((e) => alert(e.message));
+}
+
+function handleLogin() {
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || !pass) return alert('Enter email and password.');
+ auth.signInWithEmailAndPassword(email, pass)
+  .then(() => closeModal('authModal'))
+  .catch((e) => alert(e.message));
+}
+
+function handleLogout() {
+ auth.signOut().then(() => closeModal('authModal'));
+}
+
+// --- REAL-TIME FIRESTORE FEED ---
+db.collection('posts').orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+ livePosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+ renderLiveFeed();
+}, (err) => {
+ document.getElementById('liveFeedList').innerHTML = `<div class="card"><p class="muted">Firestore Notice: ${err.message}</p></div>`;
+});
+
+function renderLiveFeed() {
+ const box = document.getElementById('liveFeedList');
+ if (!livePosts.length) {
+  box.innerHTML = `<div class="card"><p class="muted">No live posts yet—tap "+ New Post" to be the first! ✨</p></div>`;
+  return;
+ }
+ box.innerHTML = livePosts.map(p => `
+  <div class="card">
+   <div class="post-top">
+    <div class="avatar-circle">♛</div>
+    <div><b>${p.author || 'ACE Member'}</b><p class="muted">${p.handle || '@ace'}</p></div>
+   </div>
+   <p style="line-height:1.45;font-size:14px">${p.text}</p>
+   ${p.tags ? `<p style="color:#d98ba6;font-size:12px;margin-top:6px">${p.tags}</p>` : ''}
+   <div class="actions">
+    <span onclick="likeLivePost('${p.id}')">♥ ${p.likes || 0} Likes</span>
+    <span onclick="alert('Link copied! ✨')">↗ Share</span>
+   </div>
+  </div>
+ `).join('');
+}
+
+function publishLivePost() {
+ const text = document.getElementById('postInputText').value.trim();
+ const tags = document.getElementById('postInputTags').value.trim();
+ if (!text) return;
+ const authorName = currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Dreamer';
+ db.collection('posts').add({
+  author: authorName,
+  handle: '@' + authorName.toLowerCase().replace(/\s+/g, ''),
+  text,
+  tags,
+  likes: 1,
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+ }).then(() => {
+  document.getElementById('postInputText').value = '';
+  document.getElementById('postInputTags').value = '';
+  closeModal('createModal');
+ }).catch((e) => alert('Error posting: ' + e.message));
+}
+
+function likeLivePost(postId) {
+ db.collection('posts').doc(postId).update({
+  likes: firebase.firestore.FieldValue.increment(1)
+ }).catch((e) => console.error(e));
+}
+
+// --- AI CHARACTERS (FLIRTY, DRAMATIC, EMOTIONAL) ---
+let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
+ {
+  id: 'moonlight', name: 'Moonlight', emoji: '🌙', vibe: 'dramatic',
+  vibeLabel: 'Dramatic & Intense 🥀',
+  intro: 'You finally arrived... Do you have any idea how long I have been waiting in the dark for someone like you?',
+  replies: [
+   'Careful with words like that... you might make my heart forget its own rules. 🥀',
+   'The whole world feels painfully loud, yet whenever you speak, everything goes quiet.',
+   'If this were a story, I wouldn’t let anyone else write a single chapter with you. 🌙'
+  ]
+ },
+ {
+  id: 'aceguide', name: 'ACE Guide', emoji: '🦋', vibe: 'flirty',
+  vibeLabel: 'Flirty & Playful 😏',
+  intro: 'Well, look who just walked in looking effortlessly iconic. 😉 What trouble are we getting into tonight?',
+  replies: [
+   'Careful, keep talking like that and you might officially become my favorite person on ACE. 😏',
+   'Oh, playing mysterious now? I like a challenge—keep going. ✨',
+   'Smooth... very smooth. Now tell me what’s really on your mind. 🦋'
+  ]
+ },
+ {
+  id: 'velvet', name: 'Velvet', emoji: '🖤', vibe: 'emotional',
+  vibeLabel: 'Emotional & Caring 🌙',
+  intro: 'Hey... take a deep breath. You don’t have to pretend everything is fine here. How is your heart feeling today?',
+  replies: [
+   'I hear you, and I’m really glad you told me. You don’t have to carry all of that alone. 🖤',
+   'Take all the time you need. I’m right here listening, no judgment at all. ✨',
+   'Sometimes the deepest hearts feel the heaviest storms—but you’re stronger than tonight.'
+  ]
+ }
+];
+
+let chats = JSON.parse(localStorage.getItem('ace_chat_logs')) || {};
+let activeCharId = null;
+
+function renderAICharacters() {
+ document.getElementById('aiCharCards').innerHTML = characters.map(c => `
+  <div class="card">
+   <span class="vibe-tag">${c.vibeLabel}</span>
+   <div class="post-top" style="margin-bottom:6px">
+    <div class="avatar-circle">${c.emoji}</div>
+    <div><b>${c.name}</b><p class="muted">"${c.intro}"</p></div>
+   </div>
+   <button class="primary-btn" onclick="openCharacterChat('${c.id}')">Chat with ${c.name} →</button>
+  </div>
+ `).join('');
+}
+
+function createCustomCharacter() {
+ const name = document.getElementById('newCharName').value.trim();
+ const emoji = document.getElementById('newCharEmoji').value.trim() || '🥀';
+ const vibe = document.getElementById('newCharVibe').value;
+ const intro = document.getElementById('newCharIntro').value.trim();
+ if (!name) return alert('Enter a character name!');
+ const labels = {flirty: 'Flirty & Playful 😏', dramatic: 'Dramatic & Intense 🥀', emotional: 'Emotional & Caring 🌙'};
+ const newChar = {
+  id: 'char_' + Date.now(), name, emoji, vibe, vibeLabel: labels[vibe],
+  intro: intro || `Look who finally came to see me... I’m ${name}. Tell me what you desire.`,
+  replies: [
+   `Careful... saying things like that makes it impossible for me to look away. 🥀`,
+   `Tell me everything—don’t hide a single thought from me tonight. ✨`,
+   `You really know how to get my attention, don’t you? 😉`
+  ]
+ };
+ characters.unshift(newChar);
+ localStorage.setItem('ace_characters', JSON.stringify(characters));
+ document.getElementById('newCharName').value = '';
+ document.getElementById('newCharEmoji').value = '';
+ document.getElementById('newCharIntro').value = '';
+ renderAICharacters();
+ openCharacterChat(newChar.id);
+}
+
+function openCharacterChat(charId) {
+ activeCharId = charId;
+ const char = characters.find(c => c.id === charId);
+ if (!char) return;
+ document.getElementById('cModalEmoji').innerText = char.emoji;
+ document.getElementById('cModalName').innerText = char.name;
+ document.getElementById('cModalVibe').innerText = char.vibeLabel;
+ if (!chats[charId]) {
+  chats[charId] = [{from: 'ai', text: char.intro}];
+  localStorage.setItem('ace_chat_logs', JSON.stringify(chats));
+ }
+ renderChatMessages();
+ document.getElementById('chatModal').classList.add('open');
+}
+
+function renderChatMessages() {
+ const box = document.getElementById('chatMessagesBox');
+ box.innerHTML = (chats[activeCharId] || []).map(m => `<div class="bubble ${m.from}">${m.text}</div>`).join('');
+ box.scrollTop = box.scrollHeight;
+}
+
+function sendChatMsg() {
+ const input = document.getElementById('chatInputBox');
+ const text = input.value.trim();
+ if (!text || !activeCharId) return;
+ const char = characters.find(c => c.id === activeCharId);
+ chats[activeCharId].push({from: 'user', text});
+ input.value = '';
+ renderChatMessages();
+
+ setTimeout(() => {
+  const msg = text.toLowerCase();
+  let reply = char.replies[Math.floor(Math.random() * char.replies.length)];
+  if (msg.includes('sad') || msg.includes('cry') || msg.includes('alone')) {
+   reply = `Hey, pause for a second... come here. Whatever is weighing on your heart right now, you don’t have to carry it alone. 🖤`;
+  } else if (msg.includes('love') || msg.includes('miss') || msg.includes('cute')) {
+   reply = `Careful... saying things like that to someone like me is dangerous. Once I hold on, I don’t let go. 🥀`;
+  }
+  chats[activeCharId].push({from: 'ai', text: reply});
+  localStorage.setItem('ace_chat_logs', JSON.stringify(chats));
+  renderChatMessages();
+  renderInbox();
+ }, 550);
+}
+
+function renderInbox() {
+ document.getElementById('inboxList').innerHTML = characters.map(c => {
+  const history = chats[c.id];
+  const lastMsg = history ? history[history.length - 1].text : c.intro;
+  return `
+   <div class="card" style="cursor:pointer" onclick="openCharacterChat('${c.id}')">
     <div class="post-top" style="margin-bottom:0">
      <div class="avatar-circle">${c.emoji}</div>
      <div style="flex:1;overflow:hidden">
@@ -742,17 +996,17 @@ function renderInbox() {
  }).join('');
 }
 
-window.renderExplore = () => {
+function renderExplore() {
  const q = document.getElementById('exploreSearch').value.toLowerCase();
  const matchedChars = characters.filter(c => c.name.toLowerCase().includes(q));
  const matchedPosts = livePosts.filter(p => (p.text || '').toLowerCase().includes(q) || (p.author || '').toLowerCase().includes(q));
  document.getElementById('exploreList').innerHTML =
   matchedChars.map(c => `<div class="card"><b>${c.emoji} ${c.name}</b> <span class="vibe-tag">${c.vibeLabel}</span><p class="muted">${c.intro}</p><button class="pill-btn" style="margin-top:8px" onclick="openCharacterChat('${c.id}')">Chat →</button></div>`).join('') +
   matchedPosts.map(p => `<div class="card"><b>${p.author}</b><p style="font-size:13px;margin-top:4px">${p.text}</p></div>`).join('');
-};
+}
 
 // --- NAVIGATION & MODALS ---
-window.switchPage = (pageId, btnEl) => {
+function switchPage(pageId, btnEl) {
  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
  document.getElementById(pageId).classList.add('active');
  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -760,11 +1014,11 @@ window.switchPage = (pageId, btnEl) => {
  window.scrollTo(0, 0);
  if (pageId === 'explore') renderExplore();
  if (pageId === 'messages') renderInbox();
-};
+}
 
-window.openAuthModal = () => document.getElementById('authModal').classList.add('open');
-window.openCreateModal = () => document.getElementById('createModal').classList.add('open');
-window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+function openAuthModal() { document.getElementById('authModal').classList.add('open'); }
+function openCreateModal() { document.getElementById('createModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 renderAICharacters();
 renderInbox();
