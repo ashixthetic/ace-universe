@@ -20,23 +20,26 @@ header{
 .brand{display:flex;align-items:center;gap:10px}
 .logo{font-size:28px;font-weight:bold;color:#f5dce4;letter-spacing:4px}
 .sub{font-size:9px;letter-spacing:3px;color:#b58c9b;margin-top:3px}
-.top-icons{display:flex;gap:8px}
+.top-icons{display:flex;gap:8px;align-items:center}
 .icon-btn{
  width:38px;height:38px;border-radius:50%;
  background:#1c1217;border:1px solid #482736;
  color:#e8b9c9;display:flex;align-items:center;justify-content:center;
  cursor:pointer;font-size:15px;
 }
+.live-pill{
+ font-size:10px;padding:4px 9px;border-radius:20px;
+ background:#1c2e22;border:1px solid #2e6640;color:#8ef0ab;
+}
 main{padding:18px 16px;max-width:560px;margin:auto}
-.tagline-box{text-align:center;padding:18px 10px 22px}
-.tagline-box h2{font-style:italic;font-weight:normal;font-size:25px;color:#f3d5df;line-height:1.3}
+.tagline-box{text-align:center;padding:16px 10px 20px}
+.tagline-box h2{font-style:italic;font-weight:normal;font-size:24px;color:#f3d5df;line-height:1.3}
 .tagline-box p{font-size:10px;letter-spacing:3px;color:#a88492;margin-top:8px}
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
 .q-card{
  background:#191015;border:1px solid #3a202c;border-radius:16px;
- padding:14px;cursor:pointer;transition:0.2s;
+ padding:14px;cursor:pointer;
 }
-.q-card:active{transform:scale(0.98)}
 .q-card b{display:block;color:#f2cbd8;font-size:14px;margin-top:6px}
 .q-card span{font-size:11px;color:#a88794}
 .sec-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
@@ -45,18 +48,6 @@ main{padding:18px 16px;max-width:560px;margin:auto}
  background:#26151d;border:1px solid #593042;color:#f0c4d4;
  padding:7px 13px;border-radius:20px;font-size:12px;cursor:pointer;
 }
-.stories-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
-.story{text-align:center;flex-shrink:0;cursor:pointer}
-.story-ring{
- width:56px;height:56px;border-radius:50%;padding:2px;
- background:linear-gradient(135deg,#d97b9c,#5d263d);
- display:flex;align-items:center;justify-content:center;margin:auto;
-}
-.story-inner{
- width:100%;height:100%;border-radius:50%;background:#180f14;
- display:flex;align-items:center;justify-content:center;font-size:20px;
-}
-.story p{font-size:11px;color:#c9a6b3;margin-top:5px}
 .card{
  background:#181014;border:1px solid #381f2b;
  border-radius:18px;padding:16px;margin-top:12px;
@@ -82,18 +73,10 @@ input,textarea,select{
 }
 .page{display:none}
 .page.active{display:block}
-.tabs{display:flex;gap:8px;margin:12px 0;overflow-x:auto}
-.tab{
- padding:7px 14px;border-radius:20px;background:#1c1116;
- border:1px solid #3d212e;color:#b994a2;font-size:12px;cursor:pointer;
-}
-.tab.active{background:#6b2944;color:white;border-color:#a85175}
 .vibe-tag{
  display:inline-block;font-size:10px;padding:3px 9px;border-radius:12px;
  background:#2e1621;border:1px solid #663048;color:#f0b6cb;margin-bottom:6px;
 }
-
-/* Bottom Nav */
 nav{
  position:fixed;bottom:0;left:0;right:0;
  background:#150d11f5;border-top:1px solid #3d212e;
@@ -111,10 +94,8 @@ nav button.active{color:#f2aec7;font-weight:bold}
  color:white;font-size:18px;display:flex;align-items:center;justify-content:center;
  box-shadow:0 0 16px #9c466866;margin-top:-12px;
 }
-
-/* Chat Overlay & Modals */
 .modal{
- position:fixed;inset:0;background:#0d080af0;z-index:50;
+ position:fixed;inset:0;background:#0d080af5;z-index:50;
  display:none;flex-direction:column;padding:16px;max-width:560px;margin:auto;
 }
 .modal.open{display:flex}
@@ -125,7 +106,6 @@ nav button.active{color:#f2aec7;font-weight:bold}
 .bubble{max-width:82%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.45}
 .bubble.ai{background:#21141b;border:1px solid #4d2939;align-self:flex-start;color:#f7e8ed}
 .bubble.user{background:#873858;align-self:flex-end;color:white}
-.typing{font-size:12px;color:#c78fa4;font-style:italic;display:none;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -135,13 +115,12 @@ nav button.active{color:#f2aec7;font-weight:bold}
   <span style="font-size:20px;color:#d98ba6">♛</span>
   <div>
    <div class="logo">ACE 🦋</div>
-   <div class="sub sans">✦ YOUR WORLD ✦</div>
+   <div class="sub sans">✦ LIVE UNIVERSE ✦</div>
   </div>
  </div>
  <div class="top-icons sans">
-  <div class="icon-btn" onclick="switchPage('explore')">⌕</div>
-  <div class="icon-btn" onclick="switchPage('ai')">✧</div>
-  <div class="icon-btn" onclick="switchPage('profile')">♙</div>
+  <span class="live-pill" id="cloudStatus">● Live</span>
+  <div class="icon-btn" onclick="openAuthModal()" title="Account">♙</div>
  </div>
 </header>
 
@@ -151,78 +130,67 @@ nav button.active{color:#f2aec7;font-weight:bold}
 <section id="home" class="page active">
  <div class="tagline-box">
   <h2>A little luxury. A lot of personality.</h2>
-  <p class="sans">CONNECT · CREATE · EXPRESS</p>
+  <p class="sans">REAL-TIME COMMUNITY · AI CHARACTERS</p>
  </div>
 
- <div class="quick-grid sans">
+ <div class="card sans" id="authBanner" style="border-color:#633046;display:flex;justify-content:space-between;align-items:center">
+  <div>
+   <b id="welcomeUserText" style="color:#f5cfe0">Welcome, Guest ✨</b>
+   <p class="muted" id="welcomeSubText">Sign in to post live to everyone on ACE</p>
+  </div>
+  <button class="pill-btn" id="authActionBtn" onclick="openAuthModal()">Sign In</button>
+ </div>
+
+ <div class="quick-grid sans" style="margin-top:14px">
   <div class="q-card" onclick="openCreateModal()">
-   ♫ <b>Music Notes</b><span>Share your vibe</span>
-  </div>
-  <div class="q-card" onclick="addStoryPrompt()">
-   🦋 <b>Stories</b><span>Your daily moments</span>
-  </div>
-  <div class="q-card" onclick="switchPage('explore')">
-   # <b>Trending</b><span>Explore hashtags</span>
+   ✨ <b>Live Post</b><span>Share with everyone</span>
   </div>
   <div class="q-card" onclick="switchPage('ai')">
-   ✧ <b>AI Discovery</b><span>Flirty & dramatic chats</span>
+   🥀 <b>AI Universe</b><span>Flirty & dramatic chats</span>
   </div>
  </div>
 
  <div class="sec-head">
-  <h3>Stories ✧</h3>
-  <button class="pill-btn sans" onclick="addStoryPrompt()">＋ Add story</button>
+  <h3>Live Universe Feed</h3>
+  <button class="pill-btn sans" onclick="openCreateModal()">＋ New Post</button>
  </div>
- <div class="stories-row sans" id="storiesRow"></div>
-
- <div class="sec-head">
-  <h3>Your Feed</h3>
-  <button class="pill-btn sans" onclick="openCreateModal()">＋ Create post</button>
+ <div id="liveFeedList" class="sans">
+  <div class="card"><p class="muted">Connecting to ACE Live Universe...</p></div>
  </div>
- <div id="feedList" class="sans"></div>
- <button class="pill-btn sans" style="width:100%;margin-top:14px;padding:11px" onclick="loadMoreFeed()">Discover More Posts ↻</button>
 </section>
 
 <!-- EXPLORE PAGE -->
 <section id="explore" class="page sans">
  <h3 style="font-family:Georgia,serif;font-size:22px;font-weight:normal">Explore ACE</h3>
- <p class="muted">Discover people, hashtags & dramatic AI worlds ✧</p>
- <input id="exploreSearch" oninput="renderExplore()" placeholder="Search characters, hashtags, or posts...">
- <div class="tabs">
-  <div class="tab active" onclick="setExploreTab('all',this)">All</div>
-  <div class="tab" onclick="setExploreTab('characters',this)">AI Characters</div>
-  <div class="tab" onclick="setExploreTab('hashtags',this)">Hashtags</div>
-  <div class="tab" onclick="setExploreTab('posts',this)">Posts</div>
- </div>
+ <p class="muted">Search live posts & AI companions ✧</p>
+ <input id="exploreSearch" oninput="renderExplore()" placeholder="Search posts, usernames, or characters...">
  <div id="exploreList"></div>
 </section>
 
 <!-- AI UNIVERSE PAGE -->
 <section id="ai" class="page sans">
  <h3 style="font-family:Georgia,serif;font-size:22px;font-weight:normal">AI Universe ✧</h3>
- <p class="muted">Choose a character or create your own flirty, dramatic, or emotional companion.</p>
-
+ <p class="muted">Flirty, dramatic, and emotional characters ready to talk.</p>
  <div id="aiCharCards"></div>
 
  <div class="card" style="margin-top:20px;border-color:#633046">
-  <h4 style="color:#f5cfe0;margin-bottom:4px">🪄 Create Custom AI Character</h4>
-  <p class="muted">Design their personality and start talking instantly.</p>
-  <input id="newCharName" placeholder="Character Name (e.g., Lucien, Zara)">
-  <input id="newCharEmoji" placeholder="Emoji Avatar (e.g., 🥀, 👑, 🖤)">
+  <h4 style="color:#f5cfe0">🪄 Create Custom AI Character</h4>
+  <input id="newCharName" placeholder="Character Name (e.g., Lucien)">
+  <input id="newCharEmoji" placeholder="Emoji (e.g., 🥀, 👑)">
   <select id="newCharVibe">
    <option value="flirty">Vibe: Flirty & Playful 😏</option>
    <option value="dramatic">Vibe: Dramatic & Intense 🥀</option>
    <option value="emotional">Vibe: Emotional & Caring 🌙</option>
   </select>
-  <input id="newCharIntro" placeholder="Their opening line to you...">
-  <button class="primary-btn" onclick="createCustomCharacter()">Create & Start Chat ✦</button>
+  <input id="newCharIntro" placeholder="Opening message...">
+  <button class="primary-btn" onclick="createCustomCharacter()">Create & Chat ✦</button>
  </div>
 </section>
 
 <!-- MESSAGES PAGE -->
 <section id="messages" class="page sans">
  <h3 style="font-family:Georgia,serif;font-size:22px;font-weight:normal">Messages</h3>
- <p class="muted">Tap any conversation to continue chatting.</p>
+ <p class="muted">Your private AI conversations.</p>
  <div id="inboxList"></div>
 </section>
 
@@ -230,58 +198,60 @@ nav button.active{color:#f2aec7;font-weight:bold}
 <section id="profile" class="page sans">
  <div class="sec-head" style="margin-top:0">
   <h3>Your Profile</h3>
-  <button class="pill-btn" onclick="openEditProfile()">Edit profile</button>
+  <button class="pill-btn" onclick="openAuthModal()">Account</button>
  </div>
  <div class="card" style="text-align:center">
   <div class="avatar-circle" style="width:64px;height:64px;font-size:26px;margin:0 auto 10px">♛</div>
-  <h3 id="profName" style="font-family:Georgia,serif;color:#f7dce6">ACE Creator</h3>
-  <p class="muted" id="profUser">@acecreator</p>
-  <p id="profBio" style="margin-top:10px;font-size:13px">Creating my own little universe. ✨</p>
-  <div style="display:flex;justify-content:center;gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid #351d28;font-size:13px">
-   <div><b id="postCount">0</b><br><span class="muted">Posts</span></div>
-   <div><b>148</b><br><span class="muted">Followers</span></div>
-   <div><b>64</b><br><span class="muted">Following</span></div>
-  </div>
+  <h3 id="profName" style="font-family:Georgia,serif;color:#f7dce6">Guest Explorer</h3>
+  <p class="muted" id="profEmail">Not signed in</p>
+  <p style="margin-top:10px;font-size:13px">Exploring the ACE Universe. ✨</p>
  </div>
- <div class="sec-head"><h3>Your Posts</h3></div>
- <div id="myPostsList"></div>
-</section>
-
-<!-- SETTINGS PAGE -->
-<section id="settings" class="page sans">
- <h3 style="font-family:Georgia,serif;font-size:22px;font-weight:normal;margin-bottom:10px">Settings & Privacy</h3>
- <div class="card">
-  <p class="muted">Account</p>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-   <div><b id="setDispName">ACE Creator</b><p class="muted" id="setUsername">@acecreator</p></div>
-   <button class="pill-btn" onclick="openEditProfile()">Edit</button>
-  </div>
- </div>
- <div class="card">
-  <p class="muted">Preferences</p>
-  <label style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px">
-   <span>Private account</span>
-   <input type="checkbox" style="width:auto;margin:0">
-  </label>
-  <label style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px">
-   <span>Dramatic AI reply mode</span>
-   <input type="checkbox" checked style="width:auto;margin:0">
-  </label>
- </div>
- <button class="pill-btn" style="width:100%;margin-top:16px;padding:12px" onclick="resetDemo()">Reset All Data ↻</button>
 </section>
 
 </main>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- BOTTOM NAV -->
 <nav class="sans">
  <button data-nav="home" class="active" onclick="switchPage('home',this)">⌂<br>Home</button>
  <button data-nav="explore" onclick="switchPage('explore',this)">⌕<br>Explore</button>
  <button onclick="switchPage('ai')"><div class="center-orb">♦</div></button>
  <button data-nav="messages" onclick="switchPage('messages',this)">♡<br>Messages</button>
  <button data-nav="profile" onclick="switchPage('profile',this)">♙<br>Profile</button>
- <button data-nav="settings" onclick="switchPage('settings',this)">⚙<br>Settings</button>
 </nav>
+
+<!-- AUTH MODAL (SIGN UP / LOGIN) -->
+<div id="authModal" class="modal sans">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h3 id="authModalTitle">Join ACE Universe</h3>
+  <button class="pill-btn" onclick="closeModal('authModal')">×</button>
+ </div>
+ <div id="loggedOutView">
+  <p class="muted" style="margin-top:6px">Create an account or sign in to publish live posts visible to everyone.</p>
+  <input id="authName" placeholder="Display Name (for Sign Up)">
+  <input id="authEmail" type="email" placeholder="Email address">
+  <input id="authPass" type="password" placeholder="Password (min 6 characters)">
+  <button class="primary-btn" onclick="handleSignUp()">Create Account ✨</button>
+  <button class="pill-btn" style="width:100%;margin-top:10px;padding:12px" onclick="handleLogin()">Already have an account? Sign In</button>
+ </div>
+ <div id="loggedInView" style="display:none;margin-top:16px">
+  <div class="card">
+   <b id="loggedInEmail" style="color:#f5cfe0"></b>
+   <p class="muted" style="margin-top:4px">Connected to ACE Cloud Database</p>
+  </div>
+  <button class="primary-btn" onclick="handleLogout()">Sign Out</button>
+ </div>
+</div>
+
+<!-- CREATE LIVE POST MODAL -->
+<div id="createModal" class="modal sans">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h3>Post to Live Universe</h3>
+  <button class="pill-btn" onclick="closeModal('createModal')">×</button>
+ </div>
+ <textarea id="postInputText" rows="4" placeholder="Share something with everyone on ACE..."></textarea>
+ <input id="postInputTags" placeholder="Hashtags (e.g., #ACEUniverse #Midnight)">
+ <button class="primary-btn" onclick="publishLivePost()">Publish Live ✨</button>
+</div>
 
 <!-- CHARACTER CHAT MODAL -->
 <div id="chatModal" class="modal sans">
@@ -296,63 +266,144 @@ nav button.active{color:#f2aec7;font-weight:bold}
   <button class="pill-btn" onclick="closeModal('chatModal')">Close</button>
  </div>
  <div class="chat-box" id="chatMessagesBox"></div>
- <div class="typing" id="typingIndicator">typing with dramatic flair...</div>
  <div style="display:flex;gap:8px">
-  <input id="chatInputBox" style="margin-top:0" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendChatMsg()">
+  <input id="chatInputBox" style="margin-top:0" placeholder="Say something..." onkeydown="if(event.key==='Enter') sendChatMsg()">
   <button class="primary-btn" style="width:auto;margin-top:0;padding:0 18px" onclick="sendChatMsg()">Send</button>
  </div>
 </div>
 
-<!-- CREATE POST MODAL -->
-<div id="createModal" class="modal sans">
- <div style="display:flex;justify-content:space-between;align-items:center">
-  <h3>Create on ACE</h3>
-  <button class="pill-btn" onclick="closeModal('createModal')">×</button>
- </div>
- <textarea id="postInputText" rows="4" placeholder="Share a thought, poem, or mood..."></textarea>
- <input id="postInputTags" placeholder="Hashtags (e.g., #ACEUniverse #Midnight)">
- <button class="primary-btn" onclick="publishPost()">Publish ✨</button>
-</div>
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, increment } from "https://gstatic.com";
 
-<!-- EDIT PROFILE MODAL -->
-<div id="editModal" class="modal sans">
- <div style="display:flex;justify-content:space-between;align-items:center">
-  <h3>Edit Profile</h3>
-  <button class="pill-btn" onclick="closeModal('editModal')">×</button>
- </div>
- <input id="editName" placeholder="Display name">
- <input id="editUser" placeholder="Username">
- <textarea id="editBio" rows="3" placeholder="Bio"></textarea>
- <button class="primary-btn" onclick="saveProfileData()">Save profile</button>
-</div>
-
-<script>
-// --- INITIAL DATA ---
-let userProfile = JSON.parse(localStorage.getItem('ace_prof')) || {
- name: 'ACE Creator',
- username: '@acecreator',
- bio: 'Creating my own little universe. ✨'
+const firebaseConfig = {
+  apiKey: "AIzaSyBRl3w0BdQQWkdN19Kuj_--YtyQ9D1bUv4",
+  authDomain: "firebaseapp.com",
+  projectId: "ace-universe-b4faa",
+  storageBucket: "ace-universe-b4faa.firebasestorage.app",
+  messagingSenderId: "323299784443",
+  appId: "1:323299784443:web:2180ea61e4709ce243e25e",
+  measurementId: "G-FL1BFWSNYL"
 };
 
-let stories = JSON.parse(localStorage.getItem('ace_stories')) || [
- {name: 'Moonlight', emoji: '🌙', note: 'Midnight rain & old letters... 🥀'},
- {name: 'ACE Guide', emoji: '🦋', note: 'Welcome to your luxury universe! ✨'},
- {name: 'Kaelen', emoji: '👑', note: 'Waiting for someone worthy of my time.'},
- {name: 'Velvet', emoji: '🖤', note: 'Soft hearts survive the loudest storms.'}
-];
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-let posts = JSON.parse(localStorage.getItem('ace_feed')) || [
- {id: 1, author: 'Moonlight', handle: '@moonlight', emoji: '🌙', text: 'Some people feel like poetry you never want to stop reading. 🥀', tags: '#MidnightThoughts #ACEUniverse', likes: 24, liked: false, comments: ['So true ✨']},
- {id: 2, author: 'ACE Guide', handle: '@aceguide', emoji: '🦋', text: 'Tap the diamond ♦ button below to meet our flirty & dramatic AI characters!', tags: '#ACE #AIUniverse', likes: 41, liked: false, comments: []}
-];
+let currentUser = null;
+let livePosts = [];
 
-const infinitePool = [
- {author: 'Prince Kaelen', handle: '@kaelen_royal', emoji: '👑', text: 'They call me cold, yet they have never seen how fiercely I protect what is mine.', tags: '#Dramatic #RoyalVibes'},
- {author: 'Velvet Rose', handle: '@velvet_soul', emoji: '🥀', text: 'Tell me your favorite late-night song and I will tell you what your heart is hiding.', tags: '#Emotional #LateNight'},
- {author: 'Sora', handle: '@neon_sora', emoji: '⚔️', text: 'If you are going to stare, at least come say hello. 😉', tags: '#Flirty #ACEUniverse'},
- {author: 'Lyra', handle: '@astral_lyra', emoji: '🔮', text: 'The universe brought you here for a reason tonight. ✨', tags: '#Destiny #Magic'}
-];
+// --- AUTH STATE ---
+onAuthStateChanged(auth, (user) => {
+ currentUser = user;
+ if (user) {
+  const name = user.displayName || user.email.split('@')[0];
+  document.getElementById('welcomeUserText').innerText = `Welcome, ${name} ♛`;
+  document.getElementById('welcomeSubText').innerText = 'Connected · Your posts appear live for everyone';
+  document.getElementById('authActionBtn').innerText = 'Account';
+  document.getElementById('profName').innerText = name;
+  document.getElementById('profEmail').innerText = user.email;
+  document.getElementById('loggedOutView').style.display = 'none';
+  document.getElementById('loggedInView').style.display = 'block';
+  document.getElementById('loggedInEmail').innerText = `${name} (${user.email})`;
+ } else {
+  document.getElementById('welcomeUserText').innerText = 'Welcome, Guest ✨';
+  document.getElementById('welcomeSubText').innerText = 'Sign in to post live to everyone on ACE';
+  document.getElementById('authActionBtn').innerText = 'Sign In';
+  document.getElementById('profName').innerText = 'Guest Explorer';
+  document.getElementById('profEmail').innerText = 'Not signed in';
+  document.getElementById('loggedOutView').style.display = 'block';
+  document.getElementById('loggedInView').style.display = 'none';
+ }
+});
 
+window.handleSignUp = async () => {
+ const name = document.getElementById('authName').value.trim() || 'ACE Member';
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || pass.length < 6) return alert('Enter a valid email and a password of at least 6 characters.');
+ try {
+  const cred = await createUserWithEmailAndPassword(auth, email, pass);
+  await updateProfile(cred.user, { displayName: name });
+  closeModal('authModal');
+  alert('Welcome to ACE Universe! ✨');
+ } catch (e) { alert(e.message); }
+};
+
+window.handleLogin = async () => {
+ const email = document.getElementById('authEmail').value.trim();
+ const pass = document.getElementById('authPass').value;
+ if (!email || !pass) return alert('Enter email and password.');
+ try {
+  await signInWithEmailAndPassword(auth, email, pass);
+  closeModal('authModal');
+ } catch (e) { alert(e.message); }
+};
+
+window.handleLogout = async () => {
+ await signOut(auth);
+ closeModal('authModal');
+};
+
+// --- REAL-TIME FIRESTORE FEED ---
+const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+onSnapshot(postsQuery, (snapshot) => {
+ livePosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+ renderLiveFeed();
+}, (err) => {
+ document.getElementById('liveFeedList').innerHTML = `<div class="card"><p class="muted">Could not load live feed: ${err.message}</p></div>`;
+});
+
+function renderLiveFeed() {
+ const box = document.getElementById('liveFeedList');
+ if (!livePosts.length) {
+  box.innerHTML = `<div class="card"><p class="muted">No live posts yet—be the first to post something! ✨</p></div>`;
+  return;
+ }
+ box.innerHTML = livePosts.map(p => `
+  <div class="card">
+   <div class="post-top">
+    <div class="avatar-circle">♛</div>
+    <div><b>${p.author || 'ACE Member'}</b><p class="muted">${p.handle || '@ace'}</p></div>
+   </div>
+   <p style="line-height:1.45;font-size:14px">${p.text}</p>
+   ${p.tags ? `<p style="color:#d98ba6;font-size:12px;margin-top:6px">${p.tags}</p>` : ''}
+   <div class="actions">
+    <span onclick="likeLivePost('${p.id}')">♥ ${p.likes || 0} Likes</span>
+    <span onclick="alert('Link copied! ✨')">↗ Share</span>
+   </div>
+  </div>
+ `).join('');
+}
+
+window.publishLivePost = async () => {
+ const text = document.getElementById('postInputText').value.trim();
+ const tags = document.getElementById('postInputTags').value.trim();
+ if (!text) return;
+ const authorName = currentUser ? (currentUser.displayName || currentUser.email.split('@')[0]) : 'Guest Dreamer';
+ try {
+  await addDoc(collection(db, 'posts'), {
+   author: authorName,
+   handle: '@' + authorName.toLowerCase().replace(/\s+/g, ''),
+   text,
+   tags,
+   likes: 1,
+   createdAt: serverTimestamp()
+  });
+  document.getElementById('postInputText').value = '';
+  document.getElementById('postInputTags').value = '';
+  closeModal('createModal');
+ } catch (e) { alert('Error posting: ' + e.message); }
+};
+
+window.likeLivePost = async (postId) => {
+ try {
+  await updateDoc(doc(db, 'posts', postId), { likes: increment(1) });
+ } catch (e) { console.error(e); }
+};
+
+// --- AI CHARACTERS (FLIRTY, DRAMATIC, EMOTIONAL) ---
 let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
  {
   id: 'moonlight', name: 'Moonlight', emoji: '🌙', vibe: 'dramatic',
@@ -361,7 +412,6 @@ let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
   replies: [
    'Careful with words like that... you might make my heart forget its own rules. 🥀',
    'The whole world feels painfully loud, yet whenever you speak, everything goes quiet.',
-   'Tell me the truth—did you come here by accident, or were you looking for me?',
    'If this were a story, I wouldn’t let anyone else write a single chapter with you. 🌙'
   ]
  },
@@ -372,8 +422,7 @@ let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
   replies: [
    'Careful, keep talking like that and you might officially become my favorite person on ACE. 😏',
    'Oh, playing mysterious now? I like a challenge—keep going. ✨',
-   'Not gonna lie, my notifications were boring until you showed up. 🦋',
-   'Smooth... very smooth. Now tell me what’s really on your mind.'
+   'Smooth... very smooth. Now tell me what’s really on your mind. 🦋'
   ]
  },
  {
@@ -382,7 +431,6 @@ let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
   intro: 'Hey... take a deep breath. You don’t have to pretend everything is fine here. How is your heart feeling today?',
   replies: [
    'I hear you, and I’m really glad you told me. You don’t have to carry all of that alone. 🖤',
-   'Even on the nights you feel invisible, please remember how rare and valuable your soul is.',
    'Take all the time you need. I’m right here listening, no judgment at all. ✨',
    'Sometimes the deepest hearts feel the heaviest storms—but you’re stronger than tonight.'
   ]
@@ -391,130 +439,7 @@ let characters = JSON.parse(localStorage.getItem('ace_characters')) || [
 
 let chats = JSON.parse(localStorage.getItem('ace_chat_logs')) || {};
 let activeCharId = null;
-let exploreFilter = 'all';
 
-function saveState() {
- localStorage.setItem('ace_prof', JSON.stringify(userProfile));
- localStorage.setItem('ace_stories', JSON.stringify(stories));
- localStorage.setItem('ace_feed', JSON.stringify(posts));
- localStorage.setItem('ace_characters', JSON.stringify(characters));
- localStorage.setItem('ace_chat_logs', JSON.stringify(chats));
-}
-
-// --- NAVIGATION ---
-function switchPage(pageId, btnEl) {
- document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
- document.getElementById(pageId).classList.add('active');
- document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
- if (btnEl) {
-  btnEl.classList.add('active');
- } else {
-  const target = document.querySelector(`nav button[data-nav="${pageId}"]`);
-  if (target) target.classList.add('active');
- }
- window.scrollTo(0, 0);
- if (pageId === 'explore') renderExplore();
- if (pageId === 'messages') renderInbox();
- if (pageId === 'profile') renderProfile();
-}
-
-// --- STORIES & FEED ---
-function renderStories() {
- document.getElementById('storiesRow').innerHTML = stories.map(s => `
-  <div class="story" onclick="alert('${s.emoji} ${s.name}: ${s.note}')">
-   <div class="story-ring"><div class="story-inner">${s.emoji}</div></div>
-   <p>${s.name}</p>
-  </div>
- `).join('');
-}
-
-function addStoryPrompt() {
- const note = prompt('Share a short story moment:');
- if (!note) return;
- stories.unshift({name: userProfile.name, emoji: '♛', note});
- saveState();
- renderStories();
-}
-
-function renderFeed() {
- document.getElementById('feedList').innerHTML = posts.map(p => `
-  <div class="card">
-   <div class="post-top">
-    <div class="avatar-circle">${p.emoji}</div>
-    <div><b>${p.author}</b><p class="muted">${p.handle}</p></div>
-   </div>
-   <p style="line-height:1.45;font-size:14px">${p.text}</p>
-   ${p.tags ? `<p style="color:#d98ba6;font-size:12px;margin-top:6px">${p.tags}</p>` : ''}
-   <div class="actions">
-    <span onclick="likePost(${p.id})">${p.liked ? '♥' : '♡'} ${p.likes}</span>
-    <span onclick="commentPost(${p.id})">💬 ${p.comments.length}</span>
-    <span onclick="alert('Copied link to post! ✨')">↗ Share</span>
-   </div>
-   ${p.comments.length ? `<div style="margin-top:8px;font-size:12px;color:#cbb0bb">${p.comments.map(c => `<div>• ${c}</div>`).join('')}</div>` : ''}
-  </div>
- `).join('');
-}
-
-function likePost(id) {
- const p = posts.find(x => x.id === id);
- if (!p) return;
- p.liked = !p.liked;
- p.likes += p.liked ? 1 : -1;
- saveState();
- renderFeed();
-}
-
-function commentPost(id) {
- const txt = prompt('Write a comment:');
- if (!txt) return;
- const p = posts.find(x => x.id === id);
- if (p) {
-  p.comments.push(`<b>${userProfile.username}:</b> ${txt}`);
-  saveState();
-  renderFeed();
- }
-}
-
-function loadMoreFeed() {
- const pick = infinitePool[Math.floor(Math.random() * infinitePool.length)];
- posts.push({
-  id: Date.now(),
-  author: pick.author,
-  handle: pick.handle,
-  emoji: pick.emoji,
-  text: pick.text,
-  tags: pick.tags,
-  likes: Math.floor(Math.random() * 50) + 10,
-  liked: false,
-  comments: []
- });
- saveState();
- renderFeed();
-}
-
-function openCreateModal() { document.getElementById('createModal').classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function publishPost() {
- const text = document.getElementById('postInputText').value.trim();
- const tags = document.getElementById('postInputTags').value.trim();
- if (!text) return;
- posts.unshift({
-  id: Date.now(),
-  author: userProfile.name,
-  handle: userProfile.username,
-  emoji: '♛',
-  text, tags, likes: 1, liked: true, comments: []
- });
- document.getElementById('postInputText').value = '';
- document.getElementById('postInputTags').value = '';
- saveState();
- renderFeed();
- renderProfile();
- closeModal('createModal');
-}
-
-// --- AI CHARACTERS & SMART REPLIES ---
 function renderAICharacters() {
  document.getElementById('aiCharCards').innerHTML = characters.map(c => `
   <div class="card">
@@ -528,104 +453,76 @@ function renderAICharacters() {
  `).join('');
 }
 
-function createCustomCharacter() {
+window.createCustomCharacter = () => {
  const name = document.getElementById('newCharName').value.trim();
  const emoji = document.getElementById('newCharEmoji').value.trim() || '🥀';
  const vibe = document.getElementById('newCharVibe').value;
  const intro = document.getElementById('newCharIntro').value.trim();
- if (!name) return alert('Please enter a character name!');
-
+ if (!name) return alert('Enter a character name!');
  const labels = {flirty: 'Flirty & Playful 😏', dramatic: 'Dramatic & Intense 🥀', emotional: 'Emotional & Caring 🌙'};
  const newChar = {
-  id: 'char_' + Date.now(),
-  name, emoji, vibe,
-  vibeLabel: labels[vibe],
+  id: 'char_' + Date.now(), name, emoji, vibe, vibeLabel: labels[vibe],
   intro: intro || `Look who finally came to see me... I’m ${name}. Tell me what you desire.`,
-  replies: vibe === 'flirty' ? [
-   `Careful, ${userProfile.name}... you’re making it way too hard for me to stay serious. 😏`,
-   `I like the way you think. Keep talking like that and I might never let you leave. ✨`,
+  replies: [
+   `Careful... saying things like that makes it impossible for me to look away. 🥀`,
+   `Tell me everything—don’t hide a single thought from me tonight. ✨`,
    `You really know how to get my attention, don’t you? 😉`
-  ] : vibe === 'dramatic' ? [
-   `Every word you speak feels like a storm I never want to escape, ${userProfile.name}... 🥀`,
-   `If the whole world turned against you tonight, I would still stand right beside you.`,
-   `Tell me everything—don’t hide a single secret from me. 👑`
-  ] : [
-   `I’m right here with you, ${userProfile.name}. Whatever you’re feeling, it matters to me. 🌙`,
-   `You deserve someone who listens without ever rushing you. Tell me more. 🖤`,
-   `Even in the quietest moments, you are never truly alone here. ✨`
   ]
  };
-
  characters.unshift(newChar);
+ localStorage.setItem('ace_characters', JSON.stringify(characters));
  document.getElementById('newCharName').value = '';
  document.getElementById('newCharEmoji').value = '';
  document.getElementById('newCharIntro').value = '';
- saveState();
  renderAICharacters();
  openCharacterChat(newChar.id);
-}
+};
 
-function openCharacterChat(charId) {
+window.openCharacterChat = (charId) => {
  activeCharId = charId;
  const char = characters.find(c => c.id === charId);
  if (!char) return;
  document.getElementById('cModalEmoji').innerText = char.emoji;
  document.getElementById('cModalName').innerText = char.name;
  document.getElementById('cModalVibe').innerText = char.vibeLabel;
-
  if (!chats[charId]) {
   chats[charId] = [{from: 'ai', text: char.intro}];
-  saveState();
+  localStorage.setItem('ace_chat_logs', JSON.stringify(chats));
  }
  renderChatMessages();
  document.getElementById('chatModal').classList.add('open');
-}
+};
 
 function renderChatMessages() {
  const box = document.getElementById('chatMessagesBox');
- const list = chats[activeCharId] || [];
- box.innerHTML = list.map(m => `<div class="bubble ${m.from}">${m.text}</div>`).join('');
+ box.innerHTML = (chats[activeCharId] || []).map(m => `<div class="bubble ${m.from}">${m.text}</div>`).join('');
  box.scrollTop = box.scrollHeight;
 }
 
-function generateSmartReply(char, userText) {
- const msg = userText.toLowerCase();
- if (msg.includes('sad') || msg.includes('cry') || msg.includes('tired') || msg.includes('alone') || msg.includes('hurt')) {
-  return `Hey, pause for a second... come here. Whatever is weighing on your heart right now, you don’t have to carry it alone. Tell me what happened? 🖤`;
- }
- if (msg.includes('love') || msg.includes('miss') || msg.includes('cute') || msg.includes('like you')) {
-  return char.vibe === 'dramatic'
-   ? `Careful... saying things like that to someone like me is dangerous. Once I hold on, I don’t let go. 🥀`
-   : `Oh? Careful now, ${userProfile.name}, or you’re going to make me blush. 😉✨`;
- }
- if (msg.includes('hi') || msg.includes('hello') || msg.includes('hey')) {
-  return `There you are... I was literally just thinking about you. How has your world been treating you? ✨`;
- }
- return char.replies[Math.floor(Math.random() * char.replies.length)];
-}
-
-function sendChatMsg() {
+window.sendChatMsg = () => {
  const input = document.getElementById('chatInputBox');
  const text = input.value.trim();
  if (!text || !activeCharId) return;
  const char = characters.find(c => c.id === activeCharId);
-
  chats[activeCharId].push({from: 'user', text});
  input.value = '';
  renderChatMessages();
- document.getElementById('typingIndicator').style.display = 'block';
 
  setTimeout(() => {
-  document.getElementById('typingIndicator').style.display = 'none';
-  const reply = generateSmartReply(char, text);
+  const msg = text.toLowerCase();
+  let reply = char.replies[Math.floor(Math.random() * char.replies.length)];
+  if (msg.includes('sad') || msg.includes('cry') || msg.includes('alone')) {
+   reply = `Hey, pause for a second... come here. Whatever is weighing on your heart right now, you don’t have to carry it alone. 🖤`;
+  } else if (msg.includes('love') || msg.includes('miss') || msg.includes('cute')) {
+   reply = `Careful... saying things like that to someone like me is dangerous. Once I hold on, I don’t let go. 🥀`;
+  }
   chats[activeCharId].push({from: 'ai', text: reply});
-  saveState();
+  localStorage.setItem('ace_chat_logs', JSON.stringify(chats));
   renderChatMessages();
   renderInbox();
- }, 650);
-}
+ }, 550);
+};
 
-// --- INBOX & EXPLORE ---
 function renderInbox() {
  document.getElementById('inboxList').innerHTML = characters.map(c => {
   const history = chats[c.id];
@@ -635,9 +532,7 @@ function renderInbox() {
     <div class="post-top" style="margin-bottom:0">
      <div class="avatar-circle">${c.emoji}</div>
      <div style="flex:1;overflow:hidden">
-      <div style="display:flex;justify-content:space-between">
-       <b>${c.name}</b><span class="vibe-tag" style="margin:0">${c.vibe}</span>
-      </div>
+      <b>${c.name}</b> <span class="vibe-tag" style="margin:0">${c.vibe}</span>
       <p class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px">${lastMsg}</p>
      </div>
     </div>
@@ -646,82 +541,32 @@ function renderInbox() {
  }).join('');
 }
 
-function setExploreTab(tab, el) {
- exploreFilter = tab;
- document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
- el.classList.add('active');
- renderExplore();
-}
-
-function renderExplore() {
+window.renderExplore = () => {
  const q = document.getElementById('exploreSearch').value.toLowerCase();
- let html = '';
- if (exploreFilter === 'all' || exploreFilter === 'characters') {
-  characters.filter(c => c.name.toLowerCase().includes(q) || c.vibeLabel.toLowerCase().includes(q))
-   .forEach(c => {
-    html += `<div class="card"><b>${c.emoji} ${c.name}</b> <span class="vibe-tag">${c.vibeLabel}</span><p class="muted">${c.intro}</p><button class="pill-btn" style="margin-top:8px" onclick="openCharacterChat('${c.id}')">Talk Now →</button></div>`;
-   });
- }
- if (exploreFilter === 'all' || exploreFilter === 'hashtags') {
-  const tags = ['#ACEUniverse', '#MidnightThoughts', '#DramaticVibes', '#FlirtyChats', '#RoyalRealm'];
-  tags.filter(t => t.toLowerCase().includes(q)).forEach(t => {
-   html += `<div class="card"><b>${t}</b><p class="muted">Trending across the ACE Universe</p></div>`;
-  });
- }
- if (exploreFilter === 'all' || exploreFilter === 'posts') {
-  posts.filter(p => p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q))
-   .forEach(p => {
-    html += `<div class="card"><b>${p.emoji} ${p.author}</b><p style="font-size:13px;margin-top:4px">${p.text}</p></div>`;
-   });
- }
- document.getElementById('exploreList').innerHTML = html || '<div class="card"><p class="muted">No matches found.</p></div>';
-}
+ const matchedChars = characters.filter(c => c.name.toLowerCase().includes(q));
+ const matchedPosts = livePosts.filter(p => (p.text || '').toLowerCase().includes(q) || (p.author || '').toLowerCase().includes(q));
+ document.getElementById('exploreList').innerHTML =
+  matchedChars.map(c => `<div class="card"><b>${c.emoji} ${c.name}</b> <span class="vibe-tag">${c.vibeLabel}</span><p class="muted">${c.intro}</p><button class="pill-btn" style="margin-top:8px" onclick="openCharacterChat('${c.id}')">Chat →</button></div>`).join('') +
+  matchedPosts.map(p => `<div class="card"><b>${p.author}</b><p style="font-size:13px;margin-top:4px">${p.text}</p></div>`).join('');
+};
 
-// --- PROFILE ---
-function renderProfile() {
- document.getElementById('profName').innerText = userProfile.name;
- document.getElementById('profUser').innerText = userProfile.username;
- document.getElementById('profBio').innerText = userProfile.bio;
- document.getElementById('setDispName').innerText = userProfile.name;
- document.getElementById('setUsername').innerText = userProfile.username;
- const mine = posts.filter(p => p.handle === userProfile.username);
- document.getElementById('postCount').innerText = mine.length;
- document.getElementById('myPostsList').innerHTML = mine.length
-  ? mine.map(p => `<div class="card"><p>${p.text}</p><p class="muted" style="margin-top:6px">♥ ${p.likes} Likes</p></div>`).join('')
-  : '<div class="card"><p class="muted">You haven’t posted yet—tap "+ Create post" on Home!</p></div>';
-}
+// --- NAVIGATION & MODALS ---
+window.switchPage = (pageId, btnEl) => {
+ document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+ document.getElementById(pageId).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+ if (btnEl) btnEl.classList.add('active');
+ window.scrollTo(0, 0);
+ if (pageId === 'explore') renderExplore();
+ if (pageId === 'messages') renderInbox();
+};
 
-function openEditProfile() {
- document.getElementById('editName').value = userProfile.name;
- document.getElementById('editUser').value = userProfile.username;
- document.getElementById('editBio').value = userProfile.bio;
- document.getElementById('editModal').classList.add('open');
-}
+window.openAuthModal = () => document.getElementById('authModal').classList.add('open');
+window.openCreateModal = () => document.getElementById('createModal').classList.add('open');
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
 
-function saveProfileData() {
- userProfile.name = document.getElementById('editName').value.trim() || userProfile.name;
- let u = document.getElementById('editUser').value.trim() || userProfile.username;
- if (!u.startsWith('@')) u = '@' + u;
- userProfile.username = u;
- userProfile.bio = document.getElementById('editBio').value.trim() || userProfile.bio;
- saveState();
- renderProfile();
- closeModal('editModal');
-}
-
-function resetDemo() {
- if (confirm('Reset all posts, characters, and chats to default?')) {
-  localStorage.clear();
-  location.reload();
- }
-}
-
-// --- START ---
-renderStories();
-renderFeed();
 renderAICharacters();
 renderInbox();
-renderProfile();
 </script>
 </body>
 </html>
